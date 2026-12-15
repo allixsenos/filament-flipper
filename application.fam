@@ -1,0 +1,14 @@
+App(
+    appid="filament_flipper",
+    name="Filament Flipper",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="filament_flipper_app",
+    sources=["src/*.c"],
+    requires=["gui", "dialogs", "storage", "notification"],
+    stack_size=4 * 1024,
+    fap_category="NFC",
+    fap_icon="images/filament_flipper_10px.png",
+    fap_version="0.1",
+    fap_description="Read Bambu Lab filament spool tags and name the filament",
+    fap_author="Luka Kladaric",
+)
