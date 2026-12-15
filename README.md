@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo.png" alt="Filament Flipper logo: a pixel-art filament spool with a strand that ends in a wireless symbol" width="200" /></p>
+
 # Filament Flipper
 
 A Flipper Zero app that reads the RFID tag on a Bambu Lab filament spool and tells you which filament it is, by name.

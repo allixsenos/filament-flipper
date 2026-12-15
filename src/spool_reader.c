@@ -153,7 +153,7 @@ SpoolReadResult spool_reader_read(
     uint8_t failures = 0;
 
     while(!*cancel) {
-        if(status) status("Hold the spool tag\nto the back of\nthe Flipper", context);
+        if(status) status("Hold the\nspool tag to\nthe back of\nthe Flipper", context);
         if(!wait_for_tag(nfc, tag, cancel)) break;
 
         size_t uid_len = 0;
@@ -165,7 +165,7 @@ SpoolReadResult spool_reader_read(
             break;
         }
 
-        if(status) status("Reading...\nKeep it still", context);
+        if(status) status("Reading...\nKeep the\ntag still", context);
         bambu_kdf_derive(uid, uid_len, keys_a, keys_b);
         if(read_sectors(nfc, (const uint8_t(*)[BAMBU_KEY_SIZE])keys_a, data, cancel)) {
             // The card never reveals its keys, so the dump has zeros where they
@@ -190,7 +190,7 @@ SpoolReadResult spool_reader_read(
             result = SpoolReadKeysRejected;
             break;
         }
-        if(status) status("Read failed\nHold the tag still", context);
+        if(status) status("Read failed\nHold the\ntag still", context);
         furi_delay_ms(400);
     }
 

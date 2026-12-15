@@ -8,6 +8,7 @@ App(
     stack_size=4 * 1024,
     fap_category="NFC",
     fap_icon="images/filament_flipper_10px.png",
+    fap_icon_assets="assets",
     fap_version="0.1",
     fap_description="Read Bambu Lab filament spool tags and name the filament",
     fap_author="Luka Kladaric",
