@@ -18,6 +18,11 @@
 #include "db_files.h"
 #include "filament_db.h"
 #include "spool_reader.h"
+#include "filament_flipper_icons.h"
+
+// Scan screen: the logo on the left, the status text centered in the space to its right.
+#define SCAN_TEXT_X 94
+#define SCAN_TEXT_Y 38
 
 #define TAG "FilamentFlipper"
 #define NFC_DIR EXT_PATH("nfc")
@@ -185,7 +190,8 @@ static void reader_start(App* app) {
     mf_classic_reset(app->dump);
     popup_reset(app->popup);
     popup_set_header(app->popup, "Read spool tag", 64, 2, AlignCenter, AlignTop);
-    popup_set_text(app->popup, "Starting...", 64, 36, AlignCenter, AlignCenter);
+    popup_set_icon(app->popup, 2, 20, &I_spool_logo_54x36);
+    popup_set_text(app->popup, "Starting...", SCAN_TEXT_X, SCAN_TEXT_Y, AlignCenter, AlignCenter);
     switch_to(app, ViewPopup);
     notification_message(app->notifications, &sequence_blink_start_cyan);
 
@@ -328,7 +334,8 @@ static bool custom_event_callback(void* context, uint32_t event) {
     App* app = context;
     switch(event) {
     case EventStatus:
-        if(app->worker) popup_set_text(app->popup, app->status, 64, 36, AlignCenter, AlignCenter);
+        if(app->worker)
+            popup_set_text(app->popup, app->status, SCAN_TEXT_X, SCAN_TEXT_Y, AlignCenter, AlignCenter);
         return true;
     case EventReadDone:
         reader_finished(app);
