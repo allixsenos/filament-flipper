@@ -16,6 +16,7 @@ Hold a spool's tag to the back of the Flipper. The app shows the product and col
 ## Features
 
 - Reads a live tag. The app derives the MIFARE Classic keys of the tag from its UID (HKDF-SHA256). It needs no computer and no key dictionary.
+- Scans Bambu tray UIDs into a computer over USB as a HID keyboard.
 - Names the filament from a built-in catalog, with an optional tag map for near-exact names (see below).
 - Opens `.nfc` files from the NFC app or from this app.
 - Saves a scan to `/ext/nfc/` as a complete dump, with all keys in the sector trailers. The stock NFC app leaves the keys out.
@@ -47,6 +48,17 @@ The result screen scrolls with the Up and Down buttons. After a live scan, a Sav
 Dual-color filament shows both colors.
 
 <img src="media/map-silk-dual-1.png" alt="Result: Neon City, PLA Silk Multi-Color, code 13903, color 1 #0047BB, color 2 #BB22A3" width="384" />
+
+### USB tray scanner
+
+The Flipper works like a barcode scanner, making it easier to enter the tray UID when manually creating spool entries in Spoolman, even while the spool is still in its box.
+
+1. Connect the Flipper to a computer with a USB data cable and close qFlipper.
+2. Select "USB tray scanner" from the app menu.
+3. Focus the text field on the computer and hold a spool tag to the Flipper.
+4. Remove the tag when the Flipper displays "Sent!". Scan the next spool as needed.
+
+The scanner types the 16 bytes from NFC Block 9 as 32 uppercase hexadecimal characters, for example `5F390A603AAB4B8FB1524EA53B16FA77`. It sends no spaces, Enter key, or other suffix. The HID key mapping works with US and German keyboard layouts. Press Back to exit scanner mode and restore the previous USB connection mode.
 
 ### With and without the tag map
 
