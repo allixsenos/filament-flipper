@@ -8,6 +8,7 @@
 #include <gui/modules/widget.h>
 #include <gui/view_dispatcher.h>
 #include <dialogs/dialogs.h>
+#include <dolphin/dolphin.h>
 #include <notification/notification_messages.h>
 #include <storage/storage.h>
 #include <nfc/nfc.h>
@@ -213,6 +214,7 @@ static void reader_finished(App* app) {
     switch(app->read_result) {
     case SpoolReadOk:
         if(decode_dump(app)) {
+            dolphin_deed(DolphinDeedNfcReadSuccess);
             notification_message(app->notifications, &sequence_success);
             app->can_save = true;
             show_result(app);
