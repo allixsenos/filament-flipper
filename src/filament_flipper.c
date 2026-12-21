@@ -2,6 +2,7 @@
 // filament they describe, by name.
 
 #include <furi.h>
+#include <furi_hal.h>
 #include <gui/gui.h>
 #include <gui/modules/popup.h>
 #include <gui/modules/submenu.h>
@@ -18,6 +19,7 @@
 #include "db_files.h"
 #include "filament_db.h"
 #include "spool_reader.h"
+#include "tray_scanner.h"
 #include "filament_flipper_icons.h"
 
 // Scan screen: the logo on the left, the status text centered in the space to its right.
@@ -36,6 +38,7 @@ typedef enum {
 
 typedef enum {
     MenuRead,
+    MenuScan,
     MenuOpen,
     MenuAbout,
 } MenuItem;
@@ -70,6 +73,8 @@ typedef struct {
     MfClassicData* dump;
     FuriThread* worker;
     volatile bool cancel;
+    bool scanner_mode;
+    FuriHalUsbInterface* previous_usb;
     SpoolReadResult read_result;
     char status[64];
 
@@ -180,16 +185,29 @@ static void reader_status(const char* text, void* context) {
 
 static int32_t reader_thread(void* context) {
     App* app = context;
-    app->read_result = spool_reader_read(app->nfc, app->dump, &app->cancel, reader_status, app);
+    if(app->scanner_mode) {
+        tray_scanner_run(app->nfc, &app->cancel, app->notifications, reader_status, app);
+    } else {
+        app->read_result = spool_reader_read(app->nfc, app->dump, &app->cancel, reader_status, app);
+    }
     view_dispatcher_send_custom_event(app->view_dispatcher, EventReadDone);
     return 0;
 }
 
-static void reader_start(App* app) {
+static void reader_start(App* app, bool scanner_mode) {
+    if(scanner_mode) {
+        app->previous_usb = furi_hal_usb_get_config();
+        if(!furi_hal_usb_set_config(&usb_hid, NULL)) {
+            show_message(app, "USB unavailable", "Close qFlipper\nand try again", false);
+            return;
+        }
+    }
+    app->scanner_mode = scanner_mode;
     app->cancel = false;
     mf_classic_reset(app->dump);
     popup_reset(app->popup);
-    popup_set_header(app->popup, "Read spool tag", 64, 2, AlignCenter, AlignTop);
+    popup_set_header(
+        app->popup, scanner_mode ? "USB tray scanner" : "Read spool tag", 64, 2, AlignCenter, AlignTop);
     popup_set_icon(app->popup, 2, 20, &I_spool_logo_54x36);
     popup_set_text(app->popup, "Starting...", SCAN_TEXT_X, SCAN_TEXT_Y, AlignCenter, AlignCenter);
     switch_to(app, ViewPopup);
@@ -205,11 +223,21 @@ static void reader_stop(App* app) {
     furi_thread_join(app->worker);
     furi_thread_free(app->worker);
     app->worker = NULL;
+    if(app->scanner_mode) {
+        furi_hal_hid_kb_release_all();
+        furi_hal_usb_set_config(app->previous_usb, NULL);
+        app->scanner_mode = false;
+    }
     notification_message(app->notifications, &sequence_blink_stop);
 }
 
 static void reader_finished(App* app) {
+    bool scanner_mode = app->scanner_mode;
     reader_stop(app);
+    if(scanner_mode) {
+        switch_to(app, ViewMenu);
+        return;
+    }
     switch(app->read_result) {
     case SpoolReadOk:
         if(decode_dump(app)) {
@@ -319,7 +347,10 @@ static void menu_callback(void* context, uint32_t index) {
     App* app = context;
     switch(index) {
     case MenuRead:
-        reader_start(app);
+        reader_start(app, false);
+        break;
+    case MenuScan:
+        reader_start(app, true);
         break;
     case MenuOpen:
         open_file(app);
@@ -402,6 +433,7 @@ static App* app_alloc(void) {
     app->menu = submenu_alloc();
     submenu_set_header(app->menu, "Filament Flipper");
     submenu_add_item(app->menu, "Read spool tag", MenuRead, menu_callback, app);
+    submenu_add_item(app->menu, "USB tray scanner", MenuScan, menu_callback, app);
     submenu_add_item(app->menu, "Open saved .nfc", MenuOpen, menu_callback, app);
     submenu_add_item(app->menu, "About database", MenuAbout, menu_callback, app);
     view_dispatcher_add_view(app->view_dispatcher, ViewMenu, submenu_get_view(app->menu));
